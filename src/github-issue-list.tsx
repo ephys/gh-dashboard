@@ -8,7 +8,7 @@ import {
   PrAuthorStyle,
   useAppConfiguration,
 } from './app-configuration.tsx';
-import { getGitHubInlineUser } from './github-inline-user.tsx';
+import { getGitHubInlineUser, getGitHubUserLogin } from './github-inline-user.tsx';
 import { GithubIssueIcon } from './github-issue-icon.tsx';
 import css from './github-issue-list.module.scss';
 import {
@@ -386,11 +386,17 @@ export function GithubIssueList({ list, actions }: IssueListProps) {
             }
 
             const threadAuthor = reviewThread.comments.nodes?.[0]?.author;
-            if (!threadAuthor || threadAuthor.login === node.author?.login) {
+            if (!threadAuthor) {
               continue;
             }
 
-            let review = reviews.get(threadAuthor.login);
+            const threadAuthorLogin = getGitHubUserLogin(threadAuthor);
+            const nodeAuthorLogin = node.author ? getGitHubUserLogin(node.author) : undefined;
+            if (threadAuthorLogin === nodeAuthorLogin) {
+              continue;
+            }
+
+            let review = reviews.get(threadAuthorLogin);
             if (!review) {
               review = {
                 reviewer: getGitHubInlineUser(threadAuthor),
@@ -401,7 +407,7 @@ export function GithubIssueList({ list, actions }: IssueListProps) {
               };
 
               // add reviewer
-              reviews.set(threadAuthor.login, review);
+              reviews.set(threadAuthorLogin, review);
             }
 
             review.state ??= ReviewState.Commented;
@@ -487,7 +493,10 @@ export function GithubIssueList({ list, actions }: IssueListProps) {
       if (node.__typename === 'PullRequest') {
         // Direct code-owner review requests still present
         for (const reviewRequest of node.reviewRequests?.nodes ?? []) {
-          if (!reviewRequest?.asCodeOwner) continue;
+          if (!reviewRequest?.asCodeOwner) {
+            continue;
+          }
+
           const reviewer = reviewRequest.requestedReviewer;
           if (reviewer && 'login' in reviewer) {
             codeOwnerLogins.add(reviewer.login);
@@ -697,8 +706,14 @@ function getUsersRequestedFromCodeOwnerTeam(
   const codeOwnerLogins = new Set<string>();
 
   for (const item of timelineNodes) {
-    if (item.__typename !== 'ReviewRequestedEvent') continue;
-    if (!removedTeamReviewRequestTimes.has(item.createdAt)) continue;
+    if (item.__typename !== 'ReviewRequestedEvent') {
+      continue;
+    }
+
+    if (!removedTeamReviewRequestTimes.has(item.createdAt)) {
+      continue;
+    }
+
     const requestedReviewer = item.requestedReviewer;
     if (requestedReviewer?.__typename === 'User' && 'login' in requestedReviewer) {
       codeOwnerLogins.add(requestedReviewer.login);

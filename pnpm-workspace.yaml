@@ -1,0 +1,4 @@
+allowBuilds:
+  '@parcel/watcher': true
+overrides:
+  '@github/mini-throttle': 2.1.1

@@ -15,8 +15,8 @@ export enum ReviewState {
 }
 
 interface ReviewStateIconProps {
-  className?: string;
   blockingCommentCount?: number;
+  className?: string;
   state: ReviewState;
 }
 

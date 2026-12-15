@@ -34,6 +34,10 @@ export function formatGitHubUserName(
   });
 }
 
+export function getGitHubUserLogin(userFragment: FragmentType<typeof InlineUserFragment>) {
+  return getFragmentData(InlineUserFragment, userFragment).login;
+}
+
 export function getGitHubInlineUser(
   userFragment: FragmentType<typeof InlineUserFragment>,
 ): InlineUserProps {

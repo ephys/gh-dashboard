@@ -69,13 +69,13 @@ export interface IssueListItem {
     url: string;
   };
   reviews: readonly ReviewAvatarProps[];
+  /** The branch this PR targets, only set when different from the repository's default branch */
+  targetBranch?: string | undefined;
   title: string;
   unread: boolean;
   url: string;
   /** For how long the viewer has been requested to review */
   viewerReviewWaitTimes?: number;
-  /** The branch this PR targets, only set when different from the repository's default branch */
-  targetBranch?: string | undefined;
 }
 
 interface IssueListProps {
