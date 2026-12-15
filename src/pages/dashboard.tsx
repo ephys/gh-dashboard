@@ -32,6 +32,7 @@ import { GithubIssueList } from '../github-issue-list.tsx';
 import { P } from '../markdown-components.tsx';
 import { useDevOpsPat } from '../use-devops-pat.tsx';
 import { useGithubPat } from '../use-github-pat.ts';
+import { emojiFavicon, faviconPageTitle } from '../utils/emoji-favicon.ts';
 import css from './dashboard.module.scss';
 
 export function Dashboard() {
@@ -56,6 +57,25 @@ export function Dashboard() {
   }, [config.tabs, tabSlug, navigate]);
 
   const currentPage = config.tabs.find(tab => tab.slug === tabSlug);
+
+  useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    const favicon = emojiFavicon(currentPage?.name);
+    if (!icon || !favicon) {
+      return;
+    }
+
+    const previousHref = icon.getAttribute('href');
+    icon.setAttribute('href', favicon);
+
+    return () => {
+      if (previousHref === null) {
+        icon.removeAttribute('href');
+      } else {
+        icon.setAttribute('href', previousHref);
+      }
+    };
+  }, [currentPage?.name]);
 
   const onDeleteComponent = useCallback((index: number) => {
     setDeletingIndex(index);
@@ -433,7 +453,7 @@ export function Dashboard() {
 
   return (
     <>
-      <title>{currentTab?.name || 'Dashboard'}</title>
+      <title>{faviconPageTitle(currentTab?.name)}</title>
 
       {config.tabs.length > 1 && (
         <UnderlineNav

@@ -14,7 +14,8 @@
     "format:eslint": "pnpm run test:eslint -- --fix",
     "format:prettier": "prettier . --write",
     "preview": "vite preview",
-    "test": "concurrently \"pnpm run test:eslint\" \"pnpm run test:prettier\" \"pnpm run test:typing\"",
+    "test": "concurrently \"pnpm run test:eslint\" \"pnpm run test:prettier\" \"pnpm run test:typing\" \"pnpm run test:unit\"",
+    "test:unit": "node --test",
     "test:eslint": "eslint . --report-unused-disable-directives",
     "test:prettier": "prettier . --check",
     "test:typing": "tsc --noEmit"
@@ -41,6 +42,7 @@
     "@graphql-codegen/client-preset": "^7.0.1",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@parcel/watcher": "^2.6.0",
+    "@types/node": "^24.19.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

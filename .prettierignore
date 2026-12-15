@@ -1,1 +1,3 @@
 src/gql/
+pnpm-lock.yaml
+.playwright-mcp/*
